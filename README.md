@@ -77,4 +77,21 @@ npm test
 - `dashboard.html` — owner dashboard over `dashboard-state.json`.
 - `test/policy.test.js` — offline tests.
 
+## Proven on testnet (24 Dec 2026)
+
+Demo run landed on Stellar testnet, verifiable on Horizon:
+
+- Budget tranche created (5 XLM, ledger 6418415):
+  `6b50afd0bc4b4200b7a964552402ecc6c8ee9301256b1610f1dfdcecabc4c067`
+- Agent claim inside the window:
+  `2cea0c124a6751fb285d531c2166a6550a20e76a32b5384c8d5cb884123c8e2f`
+- 402 payments to two muxed merchant addresses:
+  `734e2766f3657ac38b8c06257c93c60d9b77f018dabc2a8159e170f6d636f6e6`
+  and `b418ef8710443b95a64e313fa6f3992d11a4bbb8346324a2a7294e0ecf5b7c43`
+- Expired tranche claim refused on-chain by the predicate, then owner
+  clawback:
+  `110ba67a507bd6311b4750c2d5147faf9a021414f61cbb2c06e8ca16c6311af0`
+- Policy refusals proven: over per-transaction cap, merchant not
+  allowlisted. Offline tests: 8/8 passing (`npm test`).
+
 Built for Stellar Hacks: Full Orbit (DoraHacks), December 2026.

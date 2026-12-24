@@ -26,14 +26,18 @@ export async function loadAccount(publicKey) {
   return new StellarSdk.Account(publicKey, data.sequence);
 }
 async function submitTx(tx) {
-  const res = await fetch(HORIZON_URL + "/transactions", {
-    method: "POST",
-    signal: AbortSignal.timeout(60000),
-    headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ tx: tx.toXDR() }),
+  // Node fetch POST dies behind some proxies (socket closed); curl works.
+  const { execFile } = await import("node:child_process");
+  const body = new URLSearchParams({ tx: tx.toXDR() }).toString();
+  const out = await new Promise((resolve, reject) => {
+    execFile(
+      "curl",
+      ["-sS", "--max-time", "60", "-X", "POST", "-H", "content-type: application/x-www-form-urlencoded", "--data", body, HORIZON_URL + "/transactions"],
+      (err, stdout, stderr) => (err ? reject(new Error(`curl submit: ${stderr || err.message}`)) : resolve(stdout))
+    );
   });
-  const data = await res.json();
-  if (!res.ok) throw new Error(`submit failed: ${JSON.stringify(data.extras || data)}`);
+  const data = JSON.parse(out);
+  if (!data.hash) throw new Error(`submit failed: ${JSON.stringify(data.extras || data)}`);
   return data;
 }
 
