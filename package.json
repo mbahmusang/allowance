@@ -1,0 +1,14 @@
+{
+  "name": "allowance",
+  "version": "0.1.0",
+  "description": "On-chain budgeted agent wallet on Stellar: claimable-balance tranches, muxed merchant addresses, x402-style paid APIs",
+  "type": "module",
+  "scripts": {
+    "demo": "node src/demo.js",
+    "server": "node src/server.js",
+    "test": "node --test test/policy.test.js"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^13.0.0"
+  }
+}

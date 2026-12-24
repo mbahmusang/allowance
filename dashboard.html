@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Allowance — owner dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 760px; padding: 0 1rem; background: #0b1020; color: #e8ecf8; }
+  h1 { font-size: 1.6rem; } .sub { color: #9aa7c7; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+  .card { background: #151c33; border: 1px solid #26325a; border-radius: 12px; padding: 1rem; }
+  .card b { font-size: 1.4rem; display: block; }
+  table { width: 100%; border-collapse: collapse; background: #151c33; border-radius: 12px; overflow: hidden; }
+  th, td { padding: .6rem .8rem; text-align: left; border-bottom: 1px solid #26325a; font-size: .92rem; }
+  .ok { color: #5ee08a; } .no { color: #ff7a7a; }
+  code { word-break: break-all; color: #b9c6ea; }
+  a { color: #7ab8ff; }
+</style>
+</head>
+<body>
+<h1>Allowance — owner dashboard</h1>
+<p class="sub">On-chain budgeted agent wallet on Stellar testnet. Budget tranches are
+claimable balances with time-window predicates; the owner can claw back after expiry.
+Run <code>npm run demo</code> first, then serve this folder statically.</p>
+<div class="cards">
+  <div class="card">Budget<b id="budget">–</b>XLM tranche</div>
+  <div class="card">Spent<b id="spent">–</b>XLM</div>
+  <div class="card">Remaining<b id="remaining">–</b>XLM</div>
+</div>
+<p>Owner <code id="owner">–</code><br>Agent <code id="agent">–</code><br>
+Settlement <code id="settlement">–</code></p>
+<p id="txs"></p>
+<h2>Agent decision log</h2>
+<table><thead><tr><th>Time</th><th>Merchant</th><th>Amount</th><th>Decision</th><th>Reasons</th></tr></thead>
+<tbody id="log"></tbody></table>
+<script>
+fetch("dashboard-state.json").then(r => r.json()).then(s => {
+  budget.textContent = s.budgetXlm; spent.textContent = s.spentXlm;
+  remaining.textContent = s.remainingXlm;
+  owner.textContent = s.owner; agent.textContent = s.agent; settlement.textContent = s.settlement;
+  const ex = "https://stellar.expert/explorer/testnet/tx/";
+  txs.innerHTML = `Tranche tx <a href="${ex}${s.trancheTx}">${s.trancheTx.slice(0,16)}…</a>` +
+    (s.clawbackTx ? `<br>Clawback tx <a href="${ex}${s.clawbackTx}">${s.clawbackTx.slice(0,16)}…</a>` : "");
+  log.innerHTML = s.log.map(d => `<tr><td>${d.at}</td><td>${d.merchantId}</td><td>${d.amountXlm} XLM</td>` +
+    `<td class="${d.approved ? "ok" : "no"}">${d.approved ? "APPROVED" : "REFUSED"}</td><td>${d.reasons.join("; ")}</td></tr>`).join("");
+}).catch(() => { document.querySelector(".sub").textContent += " (dashboard-state.json not found yet)"; });
+</script>
+</body>
+</html>
